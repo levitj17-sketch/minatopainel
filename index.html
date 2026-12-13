@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Minato Internet • Acesso</title>
+  <link rel="dns-prefetch" href="https://www.recargasbrasil.online">
+  <link rel="preconnect" href="https://www.recargasbrasil.online" crossorigin>
+  <style>
+    /* Reset e configurações base */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      min-height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      background: #05070a;
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      color: #fff;
+    }
+
+    /* Fundo com efeito de grade e brilho */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 150, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 150, 255, 0.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .bg-glow {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: min(600px, 120vw);
+      height: min(600px, 120vw);
+      background: radial-gradient(circle, rgba(0, 150, 255, 0.15) 0%, transparent 70%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Painel Principal */
+    #painel-inicial {
+      min-height: 100dvh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: fixed;
+      inset: 0;
+      padding: 1rem;
+      z-index: 10;
+      background: #05070a;
+      transition: opacity 0.25s ease;
+    }
+
+    .panel {
+      background: rgba(10, 15, 25, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(0, 180, 255, 0.3);
+      border-radius: 2.5rem;
+      padding: 2rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 150, 255, 0.2) inset;
+      max-width: 450px;
+      width: 100%;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    /* Personagem Minato (Imagem PNG) */
+    .character-container {
+      width: 150px;
+      height: 150px;
+      margin: 0 auto 1rem;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .character-png {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 0 10px #00c8ff) drop-shadow(0 0 20px #0055ff);
+      animation: floatChar 3s ease-in-out infinite;
+      z-index: 2;
+      position: relative;
+    }
+
+    /* Anel de energia girando */
+    .energy-ring {
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      border: 2px dashed rgba(0, 200, 255, 0.4);
+      border-radius: 50%;
+      animation: spinRing 10s linear infinite;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .energy-ring::before {
+      content: '';
+      position: absolute;
+      top: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 10px;
+      height: 10px;
+      background: #00c8ff;
+      border-radius: 50%;
+      box-shadow: 0 0 15px #00c8ff;
+    }
+
+    /* Título Minato TV animado */
+    .minato-title {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: baseline;
+      font-size: 2.8rem;
+      font-weight: 900;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      gap: 0.05em;
+      perspective: 800px;
+    }
+
+    .minato-title span {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(20px) scale(0.8) rotateX(20deg);
+      animation: letterRise 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
+      animation-delay: calc(var(--i) * 0.05s);
+      color: #e0f4ff;
+      text-shadow: 0 0 10px #00b7ff, 0 0 20px #0066ff, 0 0 40px #0044aa;
+    }
+
+    .minato-title span.tv {
+      color: #4ef0ff;
+      text-shadow: 0 0 15px #00e5ff, 0 0 30px #0088ff, 0 0 50px #0055ff;
+      font-weight: 900;
+    }
+
+    /* Subtítulo */
+    .subtitle {
+      font-size: 0.85rem;
+      color: #7aaace;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 2rem;
+      animation: fadeIn 0.6s ease 0.3s forwards;
+      opacity: 0;
+    }
+
+    /* Botão de Acesso */
+    .hidden-link-area {
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      border-radius: 1.8rem;
+      padding: 0.5rem;
+      transition: transform 0.2s;
+      -webkit-tap-highlight-color: transparent;
+      animation: fadeIn 0.6s ease 0.5s forwards;
+      opacity: 0;
+    }
+
+    .hidden-link-area:active {
+      transform: scale(0.95);
+    }
+
+    .link-placeholder {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      background: linear-gradient(135deg, rgba(0, 150, 255, 0.2), rgba(0, 80, 255, 0.1));
+      border: 1px solid rgba(0, 200, 255, 0.6);
+      padding: 1rem 2rem;
+      border-radius: 60px;
+      color: #e0f4ff;
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: 1px;
+      box-shadow: 0 0 20px rgba(0, 150, 255, 0.3), 0 0 40px rgba(0, 150, 255, 0.1) inset;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .link-placeholder::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    .hidden-link-area:hover .link-placeholder::before {
+      left: 100%;
+    }
+
+    .hidden-link-area:hover .link-placeholder {
+      background: linear-gradient(135deg, rgba(0, 180, 255, 0.3), rgba(0, 100, 255, 0.2));
+      box-shadow: 0 0 30px rgba(0, 200, 255, 0.5), 0 0 60px rgba(0, 150, 255, 0.2) inset;
+      border-color: #4ef0ff;
+    }
+
+    .link-placeholder svg {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: #4ef0ff;
+      stroke-width: 2.5;
+      transition: transform 0.3s;
+    }
+
+    .hidden-link-area:hover .link-placeholder svg {
+      transform: translateX(3px);
+    }
+
+    /* Animação do Carregamento */
+    .animation-stage {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.2rem;
+      padding: 0.5rem 0;
+    }
+
+    .animation-stage.active {
+      display: flex;
+      animation: fadeIn 0.2s ease forwards;
+    }
+
+    .loader-ball {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.6rem;
+      height: 40px;
+    }
+
+    .ball {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #9ee7ff, #0088ff);
+      box-shadow: 0 0 15px #0088ff, 0 0 30px #0055aa;
+      animation: bounce 0.8s infinite ease-in-out;
+    }
+
+    .ball:nth-child(2) {
+      animation-delay: 0.1s;
+      width: 18px;
+      height: 18px;
+      background: radial-gradient(circle at 30% 30%, #b3f0ff, #1e90ff);
+    }
+
+    .ball:nth-child(3) {
+      animation-delay: 0.2s;
+      width: 12px;
+      height: 12px;
+    }
+
+    .loading-text {
+      color: #8ab8e0;
+      font-size: 0.9rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      animation: pulseOpacity 1.2s infinite;
+    }
+
+    /* Container do Site (Iframe) - pré-carregado atrás do painel */
+    #site-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 5;
+      background: #05070a;
+      visibility: hidden;
+    }
+
+    #site-container.visivel {
+      visibility: visible;
+    }
+
+    #site-iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    /* Animações Keyframes */
+    @keyframes floatChar {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes spinRing {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes fadeIn {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes letterRise {
+      0% { opacity: 0; transform: translateY(20px) scale(0.8) rotateX(20deg); }
+      100% { opacity: 1; transform: translateY(0) scale(1) rotateX(0); }
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-14px) scale(1.15); }
+      70% { transform: translateY(2px) scale(0.95); }
+    }
+
+    @keyframes pulseOpacity {
+      0% { opacity: 0.4; }
+      50% { opacity: 1; }
+      100% { opacity: 0.4; }
+    }
+
+    /* Responsivo */
+    @media (max-width: 480px) {
+      .panel { padding: 1.5rem; }
+      .minato-title { font-size: 2.2rem; letter-spacing: 2px; }
+      .character-container { width: 120px; height: 120px; }
+      .energy-ring { width: 140px; height: 140px; }
+      .link-placeholder { font-size: 1rem; padding: 0.9rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Tela do Painel -->
+  <div id="painel-inicial">
+    <div class="bg-grid"></div>
+    <div class="bg-glow"></div>
+
+    <div class="panel">
+      <!-- Personagem Minato (PNG) -->
+      <div class="character-container">
+        <div class="energy-ring"></div>
+        <img
+          src="https://artpoin.com/wp-content/uploads/2023/11/artpoin-personagens-naruto-cute74.png"
+          alt="Minato Namikaze"
+          class="character-png"
+          referrerpolicy="no-referrer"
+          onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'><circle cx='80' cy='80' r='70' fill='rgba(0,180,255,0.12)' stroke='#4ef0ff' stroke-width='3'/><circle cx='80' cy='62' r='22' fill='#ffd27d'/><path d='M52 62c4-22 22-32 32-32s24 10 24 32c-8-10-18-14-28-14s-20 4-28 14z' fill='#ffdf4f'/><circle cx='72' cy='64' r='3' fill='#05070a'/><circle cx='88' cy='64' r='3' fill='#05070a'/><path d='M73 74q7 6 14 0' stroke='#05070a' stroke-width='2.5' fill='none' stroke-linecap='round'/><path d='M42 136c4-24 20-38 38-38s34 14 38 38' fill='#0b192c' stroke='#4ef0ff' stroke-width='2'/><text x='80' y='152' text-anchor='middle' fill='#4ef0ff' font-family='sans-serif' font-size='11' font-weight='bold'>MINATO</text></svg>`)"
+        >
+      </div>
+
+      <!-- Título Minato TV -->
+      <div class="minato-title" id="tituloMinato" aria-label="MINATO TV"></div>
+
+      <!-- Subtítulo -->
+      <p class="subtitle">Acesso Restrito • Rede Segura</p>
+
+      <!-- Botão de Acesso -->
+      <button type="button" class="hidden-link-area" id="btnAcessar">
+        <span class="link-placeholder">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+            <polyline points="15 3 21 3 21 9" />
+            <line x1="10" y1="14" x2="21" y2="3" />
+          </svg>
+          <span>Entrar no Site</span>
+        </span>
+      </button>
+
+      <!-- Animação de Carregamento -->
+      <div class="animation-stage" id="animacao">
+        <div class="loader-ball" aria-hidden="true">
+          <div class="ball"></div>
+          <div class="ball"></div>
+          <div class="ball"></div>
+        </div>
+        <div class="loading-text">Conectando à Rede</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Container do Site (já começa a carregar em segundo plano) -->
+  <div id="site-container">
+    <iframe
+      id="site-iframe"
+      src="https://www.recargasbrasil.online"
+      loading="eager"
+      allow="clipboard-read; clipboard-write; encrypted-media; fullscreen"
+    ></iframe>
+  </div>
+
+  <script>
+    // ========== CONFIGURAÇÃO ==========
+    const TEMPO_ANIMACAO = 650; // 0.65 segundos (bem mais rápido)
+
+    // Elementos
+    const btnAcessar = document.getElementById('btnAcessar');
+    const animacao = document.getElementById('animacao');
+    const tituloMinato = document.getElementById('tituloMinato');
+    const painelInicial = document.getElementById('painel-inicial');
+    const siteContainer = document.getElementById('site-container');
+
+    let animando = false;
+
+    // ========== MONTAR TÍTULO ==========
+    function montarTitulo() {
+      const letras = ['M', 'I', 'N', 'A', 'T', 'O', ' ', 'T', 'V'];
+      tituloMinato.innerHTML = '';
+
+      letras.forEach((letra, index) => {
+        const span = document.createElement('span');
+        if (letra === ' ') {
+          span.innerHTML = '&nbsp;';
+          span.style.width = '0.4em';
+        } else {
+          span.textContent = letra;
+        }
+        if (letra === 'T' || letra === 'V') span.classList.add('tv');
+        span.style.setProperty('--i', index);
+        tituloMinato.appendChild(span);
+      });
+    }
+
+    montarTitulo();
+
+    // ========== CLIQUE DE ACESSO ==========
+    btnAcessar.addEventListener('click', () => {
+      if (animando) return;
+      animando = true;
+
+      btnAcessar.style.display = 'none';
+      animacao.classList.add('active');
+      siteContainer.classList.add('visivel');
+
+      setTimeout(() => {
+        painelInicial.style.opacity = '0';
+
+        setTimeout(() => {
+          painelInicial.style.display = 'none';
+        }, 250);
+      }, TEMPO_ANIMACAO);
+    });
+  </script>
+</body>
+</html>
